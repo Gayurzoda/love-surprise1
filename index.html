@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Для тебя ❤️</title>
+<style>
+body {
+    margin:0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#ffd6e7,#fff);
+    text-align:center;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* Экраны */
+.screen {
+    display:none;
+    padding:40px;
+}
+.active {
+    display:block;
+}
+
+/* Кнопка */
+button {
+    background:#ff4d88;
+    border:none;
+    padding:15px 25px;
+    color:white;
+    font-size:18px;
+    border-radius:12px;
+    cursor:pointer;
+    animation: pulse 1.5s infinite;
+}
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+/* Карточки Memory Game */
+.card {
+    width:100px;
+    height:100px;
+    background:#ffb6c1;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    margin:5px;
+    font-size:30px;
+    border-radius:10px;
+    cursor:pointer;
+    user-select: none;
+    position: relative;
+}
+
+.card img {
+    width: 90px;
+    height: 90px;
+    border-radius:8px;
+    display: none;
+    object-fit: cover;
+}
+
+/* Экран причин любви */
+.reason {
+    background: #ffd1e8;
+    margin: 10px auto;
+    padding: 10px;
+    border-radius: 10px;
+    max-width: 300px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: max-height 0.5s;
+    font-size:16px;
+}
+
+.reason .detail {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s;
+}
+
+.reason.open .detail {
+    max-height: 150px;
+}
+
+/* Летающие сердечки */
+.heart {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    user-select: none;
+    font-size: 20px;
+}
+</style>
+</head>
+<body>
+
+<!-- Стартовый экран -->
+<div id="start" class="screen active">
+    <h1>Привет, любимая ❤️</h1>
+    <p>Я сделал это специально для тебя</p>
+    <button onclick="startGame()">Начать игру</button>
+</div>
+
+<!-- Экран Memory Game -->
+<div id="game" class="screen">
+    <h2>Найди одинаковые картинки 💖</h2>
+    <div id="cards"></div>
+</div>
+
+<!-- Экран причин любви -->
+<div id="final" class="screen">
+    <h2>Почему я тебя люблю:</h2>
+    <div class="reason" onclick="this.classList.toggle('open')">
+        💖 Твоя нежность
+        <div class="detail">
+            <img src="img/nature.jpg">
+            Ты согреваешь меня каждый день 💕
+        </div>
+    </div>
+    <div class="reason" onclick="this.classList.toggle('open')">
+        💖 Твоя улыбка
+        <div class="detail">
+            <img src="img/smile.jpg">
+            Она делает каждый день светлее 🌸
+        </div>
+    </div>
+    <div class="reason" onclick="this.classList.toggle('open')">
+        💖 Твой смех
+        <div class="detail">
+            <img src="img/laugh.jpg">
+            Он заразителен и дарит радость 😄
+        </div>
+    </div>
+    <div class="reason" onclick="this.classList.toggle('open')">
+        💖 Наше будущее
+        <div class="detail">
+            <img src="img/future.jpg">
+            Я вижу в нём только счастье вместе с тобой ❤️
+        </div>
+    </div>
+    <h3>Ты — самое лучшее, что со мной случалось ❤️</h3>
+</div>
+
+<script>
+// Пары наших фотографий
+let symbols = [
+    "img/1.jpg","img/1.jpg",
+    "img/2.jpg","img/2.jpg",
+    "img/3.jpg","img/3.jpg",
+    "img/4.jpg","img/4.jpg",
+    "img/5.jpg","img/5.jpg",
+    "img/6.jpg","img/6.jpg"
+];
+
+// Перемешиваем
+symbols.sort(()=>Math.random()-0.5);
+
+let first=null;
+let lock=false;
+let matched=0;
+
+function startGame(){
+    document.getElementById("start").classList.remove("active");
+    document.getElementById("game").classList.add("active");
+
+    const cardsDiv = document.getElementById("cards");
+    cardsDiv.innerHTML=""; // очистка
+
+    symbols.forEach(sym=>{
+        const card=document.createElement("div");
+        card.className="card";
+
+        const img = document.createElement("img");
+        img.src = sym;
+        card.appendChild(img);
+
+        card.onclick = () => {
+            if(lock) return;
+            if(img.style.display==="block") return;
+
+            img.style.display="block";
+
+            if(!first){
+                first=card;
+            } else {
+                lock=true;
+                const firstImg = first.querySelector("img");
+
+                if(firstImg.src === img.src){
+                    matched+=2;
+                    first=null;
+                    lock=false;
+
+                    if(matched === symbols.length){
+                        setTimeout(()=>{
+                            document.getElementById("game").classList.remove("active");
+                            document.getElementById("final").classList.add("active");
+                            startHearts();
+                        },500);
+                    }
+                } else {
+                    setTimeout(()=>{
+                        firstImg.style.display="none";
+                        img.style.display="none";
+                        first=null;
+                        lock=false;
+                    },700);
+                }
+            }
+        };
+
+        cardsDiv.appendChild(card);
+    });
+}
+
+// Анимация летящих сердечек
+function createHeart() {
+    const heart = document.createElement('div');
+    heart.innerText = "💖";
+    heart.className = "heart";
+    heart.style.left = Math.random() * window.innerWidth + "px";
+    heart.style.top = window.innerHeight + "px";
+    heart.style.fontSize = 20 + Math.random()*30 + "px";
+
+    document.body.appendChild(heart);
+
+    const anim = heart.animate([
+        { transform: "translateY(0)", opacity: 1 },
+        { transform: `translateY(-${window.innerHeight + 50}px)`, opacity: 0 }
+    ], {
+        duration: 3000 + Math.random()*2000,
+        easing: "ease-out"
+    });
+
+    anim.onfinish = () => heart.remove();
+}
+
+function startHearts() {
+    const interval = setInterval(createHeart, 200);
+    setTimeout(()=>clearInterval(interval),5000);
+}
+</script>
+
+</body>
+</html>
